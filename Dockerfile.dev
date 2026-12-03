@@ -1,0 +1,21 @@
+# Ambiente de desenvolvimento e testes. O código-fonte não é copiado: o
+# docker-compose.yml monta o repositório em /app e o pacote é importado de
+# /app/src via PYTHONPATH.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app/src
+
+WORKDIR /app
+
+# Instala apenas as dependências (projeto + extra "dev") declaradas no
+# pyproject.toml; a imagem só precisa ser reconstruída quando elas mudam.
+COPY pyproject.toml /tmp/pyproject.toml
+RUN python -c "import tomllib; p = tomllib.load(open('/tmp/pyproject.toml', 'rb'))['project']; print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" > /tmp/requisitos.txt \
+    && pip install -r /tmp/requisitos.txt \
+    && rm /tmp/requisitos.txt /tmp/pyproject.toml
+
+CMD ["pytest"]

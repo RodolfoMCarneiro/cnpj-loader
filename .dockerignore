@@ -1,0 +1,11 @@
+# Lista de permissão: o contexto de build só leva o pyproject.toml e o src/.
+# Assim nenhuma credencial (.env, tfvars), teste, fixture, docs ou infra entra na
+# imagem de produção. O Dockerfile.dev usa o mesmo contexto e só copia o
+# pyproject.toml (o código chega por volume).
+*
+!pyproject.toml
+!src/
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.env*

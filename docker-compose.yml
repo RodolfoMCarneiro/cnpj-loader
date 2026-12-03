@@ -1,0 +1,27 @@
+# Ambiente local: tudo roda em container (ver README, "Desenvolvimento e testes").
+#
+# Nenhum serviço publica portas no host e não há `name:`, `container_name` nem
+# rede/volume com nome fixo: o projeto do compose leva o nome da pasta, então
+# clones ou worktrees diferentes rodam em paralelo, cada um com o seu Mongo.
+services:
+  mongo:
+    image: mongo:8.0
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      MONGODB_URI_TEST: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
