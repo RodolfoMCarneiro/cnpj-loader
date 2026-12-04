@@ -626,6 +626,10 @@ Quando a validação reprova, a competência fica `falha_validacao`, a view **co
 
 Reexecutar o `run` depois de uma falha de validação não recarrega o que já foi carregado: os arquivos concluídos são pulados e só a validação roda de novo.
 
+### Prova manual em uma EC2 (PoC)
+
+Para provar a carga à mão, a partir de CSVs já descompactados em um bucket, há um script único e independente do pacote, [`scripts/poc_carga.py`](scripts/poc_carga.py), com um comando por etapa (verificar, carregar, validar, publicar). O passo a passo, com carga de teste e carga completa, está em [docs/poc-ec2.md](docs/poc-ec2.md).
+
 ## Desenvolvimento e testes
 
 ### Comandos
@@ -674,6 +678,9 @@ tests/
   integration/  # com o MongoDB do compose
 infra/aws/      # Terraform da implementação de referência
 docs/arquitetura.md
+docs/poc-ec2.md   # roteiro da PoC de carga manual em EC2
+scripts/
+  poc_carga.py  # PoC: script único de carga manual (CSV já descompactado)
 Dockerfile      # imagem de produção (só pyproject.toml e src/)
 Dockerfile.dev  # imagem de desenvolvimento e testes
 docker-compose.yml
